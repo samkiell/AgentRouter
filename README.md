@@ -66,7 +66,7 @@ Register at [agentrouter.org](https://agentrouter.org/register?aff=uhNr) to get 
 
 | Model ID | Description | Primary Base Endpoint |
 |---|---|---|
-| `gpt-5.6-sol` | Fast GPT model | `https://agentrouter.org/v1/chat/completions` |
+| `gpt-5.6-sol` | Fast GPT model | `https://agentrouter.org/v1/responses` |
 | `claude-opus-4-8` | Balanced Claude model | `https://agentrouter.org/v1/messages` |
 | `claude-opus-5` | High quality Claude model | `https://agentrouter.org/v1/messages` |
 

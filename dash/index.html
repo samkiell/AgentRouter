@@ -1,1177 +1,338 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AgentRouter Integration · SAMKIEL</title>
-  <meta name="description" content="AgentRouter Integration — Direct API (Blocked), Coding Agents & IDEs (Working), Desktop Apps (Working)." />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <style>
-    body { background: #0a0a0b; color: #e4e4e7; font-family: 'Inter', system-ui, sans-serif; }
-    .font-mono { font-family: 'JetBrains Mono', monospace; }
-    .card { background: #18181b; border: 1px solid #27272a; transition: border-color 0.2s; }
-    .card:hover { border-color: #3f3f46; }
-    .input { background: #09090b; border: 1px solid #3f3f46; transition: border-color 0.15s, box-shadow 0.15s; }
-    .input:focus { border-color: #10b981; box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); }
-    .btn { transition: all 0.15s ease; }
-    .btn:hover { transform: translateY(-1px); }
-    .btn:active { transform: translateY(0); }
-    pre { white-space: pre-wrap; word-break: break-word; }
-    .nav-tab { transition: all 0.2s; border-bottom: 2px solid transparent; cursor: pointer; }
-    .nav-tab.active { border-color: #10b981; color: #ffffff; background: rgba(16, 185, 129, 0.12); }
-    .lang-tab { transition: all 0.15s; cursor: pointer; }
-    .lang-tab.active { background: #27272a; color: #ffffff; border-color: #52525b; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
-    .tool-badge { cursor: pointer; transition: all 0.15s; }
-    .tool-badge:hover { background: #27272a; border-color: #10b981; color: #fff; transform: translateY(-1px); }
-    .sidebar-link { transition: all 0.15s; border-left: 2px solid transparent; }
-    .sidebar-link.active { color: #10b981; background: rgba(16, 185, 129, 0.12); font-weight: 500; border-left-color: #10b981; }
-    @keyframes highlight-pulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.5); } 50% { box-shadow: 0 0 0 6px rgba(16,185,129,0.15); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
-    .card-highlight { animation: highlight-pulse 0.8s ease-out 2; border-color: #10b981 !important; }
-  </style>
-</head>
-<body class="min-h-screen font-sans antialiased flex flex-col">
+<html lang="en"><head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AgentRouter Setup + API Tester · SAMKIEL</title>
+<meta name="description" content="Set up Claude Code, Codex and OpenCode with AgentRouter, and test your API key live. OpenAI models use the Responses API."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{--lime:#e8ff47}
+body{background:#0a0a0a;color:#e4e4e7;font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',monospace}
+.card{background:#131313;border:1px solid #262626;border-radius:16px}
+.input{background:#0a0a0a;border:1px solid #333;border-radius:10px;color:#fff;outline:none}
+.input:focus{border-color:var(--lime);box-shadow:0 0 0 2px rgba(232,255,71,.15)}
+pre{white-space:pre-wrap;word-break:break-word}
+.tab{border:1px solid #333;border-radius:999px;padding:8px 16px;font-size:13px;color:#a1a1aa;cursor:pointer;transition:.15s;background:#131313}
+.tab:hover{color:#fff;border-color:#555}
+.tab.active{background:var(--lime);color:#0a0a0a;border-color:var(--lime);font-weight:700}
+.btn{transition:.15s}.btn:hover{transform:translateY(-1px)}
+details summary{cursor:pointer}
+.stepnum{width:28px;height:28px;border-radius:999px;background:var(--lime);color:#0a0a0a;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
 
-  <!-- Top Navigation Bar -->
-  <header class="border-b border-zinc-800 bg-zinc-950/80 backdrop-blur-md sticky top-0 z-50">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
-      <a href="#" class="flex items-center gap-2 font-bold text-lg text-white tracking-tight">
-        <span class="text-zinc-500 font-mono">///</span> AgentRouter Integration
-      </a>
-      
-      <!-- 3 Integration Methods Nav Switcher (No Opt prefix, Direct API first) -->
-      <nav class="hidden md:flex items-center gap-1 text-xs sm:text-sm font-medium">
-        <button onclick="switchOption('opt1')" id="nav-opt1" class="nav-tab px-3.5 py-2 rounded-t-lg text-zinc-400 hover:text-zinc-200 active">
-          Direct API <span class="text-rose-400 ml-1">❌</span>
-        </button>
-        <button onclick="switchOption('opt2')" id="nav-opt2" class="nav-tab px-3.5 py-2 rounded-t-lg text-zinc-400 hover:text-zinc-200">
-          Coding Agents <span class="text-emerald-400 ml-1">✅</span>
-        </button>
-        <button onclick="switchOption('opt3')" id="nav-opt3" class="nav-tab px-3.5 py-2 rounded-t-lg text-zinc-400 hover:text-zinc-200">
-          Desktop Apps <span class="text-emerald-400 ml-1">✅</span>
-        </button>
-      </nav>
+*{box-sizing:border-box;margin:0}h1,h2{line-height:1.15}a{color:inherit;text-decoration:none}button{font:inherit;background:none;border:none;color:inherit;cursor:pointer}
+.hidden{display:none!important}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}
+.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-start{align-items:flex-start}.justify-between{justify-content:space-between}.justify-center{justify-content:center}
+.gap-1\.5{gap:6px}.gap-2{gap:8px}.gap-3{gap:12px}.gap-4{gap:16px}.gap-5{gap:20px}
+.max-w-5xl{max-width:1024px}.max-w-2xl{max-width:672px}.mx-auto{margin-left:auto;margin-right:auto}.ml-auto{margin-left:auto}.w-full{width:100%}.min-h-screen{min-height:100vh}.h-16{height:64px}
+.px-4{padding-left:16px;padding-right:16px}.px-3{padding-left:12px;padding-right:12px}.px-5{padding-left:20px;padding-right:20px}.px-6{padding-left:24px;padding-right:24px}.px-2\.5{padding-left:10px;padding-right:10px}
+.py-1{padding-top:4px;padding-bottom:4px}.py-1\.5{padding-top:6px;padding-bottom:6px}.py-2{padding-top:8px;padding-bottom:8px}.py-2\.5{padding-top:10px;padding-bottom:10px}
+.p-3{padding:12px}.p-4{padding:16px}.p-5{padding:20px}.pt-12{padding-top:48px}.pt-4{padding-top:16px}.pt-2{padding-top:8px}.pb-6{padding-bottom:24px}.pb-16{padding-bottom:64px}
+.mt-1{margin-top:4px}.mt-2{margin-top:8px}.mt-3{margin-top:12px}.mt-4{margin-top:16px}.mt-6{margin-top:24px}.mb-1{margin-bottom:4px}.mb-2{margin-bottom:8px}.mb-4{margin-bottom:16px}
+.space-y-2>*+*{margin-top:8px}.space-y-3>*+*{margin-top:12px}.space-y-4>*+*{margin-top:16px}.space-y-5>*+*{margin-top:20px}.space-y-10>*+*{margin-top:40px}
+.text-xs{font-size:12px}.text-sm{font-size:14px}.text-xl{font-size:20px}.text-3xl{font-size:30px}.text-\[11px\]{font-size:11px}
+.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.tracking-tight{letter-spacing:-.02em}.text-center{text-align:center}.underline{text-decoration:underline}
+.text-white{color:#fff}.text-black{color:#000}.text-zinc-100{color:#f4f4f5}.text-zinc-200{color:#e4e4e7}.text-zinc-300{color:#d4d4d8}.text-zinc-400{color:#a1a1aa}.text-zinc-500{color:#71717a}.text-rose-400{color:#fb7185}
+.bg-white{background:#fff}.bg-zinc-800{background:#27272a}.bg-zinc-900{background:#18181b}.bg-black\/85{background:rgba(0,0,0,.85)}
+.border{border:1px solid}.border-b{border-bottom:1px solid}.border-t{border-top:1px solid}
+.border-zinc-700{border-color:#3f3f46}.border-zinc-800{border-color:#27272a}.border-rose-900{border-color:#4c0519}
+.rounded{border-radius:4px}.rounded-lg{border-radius:8px}.rounded-xl{border-radius:12px}.rounded-full{border-radius:999px}
+.sticky{position:sticky}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.top-0{top:0}.top-3{top:12px}.right-3{right:12px}.bottom-6{bottom:24px}.left-1\/2{left:50%}.z-10{z-index:10}.z-50{z-index:50}
+.-translate-x-1\/2{transform:translateX(-50%)}.opacity-0{opacity:0}.pointer-events-none{pointer-events:none}.transition-all{transition:all .2s}.backdrop-blur{backdrop-filter:blur(8px)}
+.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.max-h-72{max-height:288px}.max-h-96{max-height:384px}.resize-none{resize:none}.antialiased{-webkit-font-smoothing:antialiased}
+.hover\:text-white:hover{color:#fff}.hover\:bg-zinc-700:hover{background:#3f3f46}
+.md\:flex{display:none}
+@media(min-width:640px){.sm\:grid-cols-2{grid-template-columns:1fr 1fr}.sm\:grid-cols-3{grid-template-columns:1fr 1fr 1fr}.sm\:px-6{padding-left:24px;padding-right:24px}.sm\:p-7{padding:28px}.sm\:text-5xl{font-size:48px}.sm\:text-base{font-size:16px}}
+@media(min-width:768px){.md\:flex{display:flex}}
+</style></head>
+<body class="min-h-screen antialiased">
+<header class="sticky top-0 z-50 border-b border-zinc-800 bg-black/85 backdrop-blur">
+ <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+  <a href="#" class="font-extrabold text-white tracking-tight"><span class="mono" style="color:var(--lime)">///</span> AgentRouter <span class="text-zinc-500 font-medium">by SAMKIEL</span></a>
+  <nav class="md:flex gap-5 text-sm text-zinc-400">
+   <a href="#tester" class="hover:text-white">Test your key</a><a href="#setup" class="hover:text-white">Tool setup</a><a href="#snippets" class="hover:text-white">Snippets</a><a href="#faq" class="hover:text-white">FAQ</a>
+  </nav>
+  <a href="https://github.com/samkiell/AgentRouter" target="_blank" rel="noopener" class="btn text-xs px-3 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 text-zinc-200">GitHub</a>
+ </div>
+</header>
 
-      <div class="flex items-center gap-3">
-        <a href="https://github.com/samkiell/AgentRouter" target="_blank" rel="noopener"
-           class="btn text-xs px-3 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 flex items-center gap-1.5">
-          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-          <span class="hidden sm:inline">GitHub</span>
-        </a>
-      </div>
-    </div>
+<section class="max-w-5xl mx-auto px-4 sm:px-6 pt-12 pb-6 text-center">
+ <div class="inline-flex px-3 py-1 rounded-full border border-zinc-700 text-xs mono text-zinc-300 mb-4">agentrouter.samkiel.xyz · updated Dec 2026</div>
+ <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">One key. Every coding tool.<br/><span style="color:var(--lime)">Test it before you wire it.</span></h1>
+ <p class="mt-4 text-zinc-400 max-w-2xl mx-auto text-sm sm:text-base">Setup configs for Claude Code, Claude Desktop, Codex and OpenCode, plus a live tester for your own AgentRouter key. OpenAI-style models now go through the <strong class="text-zinc-200">Responses API</strong>, not Chat Completions.</p>
+ <div class="mt-6 flex flex-wrap justify-center gap-3">
+  <a href="https://agentrouter.org/register?aff=uhNr" target="_blank" rel="noopener" class="btn px-5 py-2.5 rounded-xl font-bold text-sm text-black" style="background:var(--lime)">Get a free key →</a>
+  <a href="#tester" class="btn px-5 py-2.5 rounded-xl font-semibold text-sm border border-zinc-700 bg-zinc-900 text-white">Test a key I already have</a>
+ </div>
+ <p class="mt-3 text-[11px] text-zinc-500">Referral link, I may receive a benefit when you sign up. Your key is never stored or sent anywhere except AgentRouter itself.</p>
+</section>
 
-    <!-- Mobile Navigation Switcher (Direct API first) -->
-    <div class="md:hidden flex border-t border-zinc-800/80 bg-zinc-900/60 overflow-x-auto text-xs font-medium px-4">
-      <button onclick="switchOption('opt1')" id="m-nav-opt1" class="py-2.5 px-3 whitespace-nowrap text-emerald-400 border-b-2 border-emerald-500 font-semibold">
-        Direct API ❌
-      </button>
-      <button onclick="switchOption('opt2')" id="m-nav-opt2" class="py-2.5 px-3 whitespace-nowrap text-zinc-400">
-        Coding Agents ✅
-      </button>
-      <button onclick="switchOption('opt3')" id="m-nav-opt3" class="py-2.5 px-3 whitespace-nowrap text-zinc-400">
-        Desktop Apps ✅
-      </button>
-    </div>
-  </header>
+<main class="max-w-5xl mx-auto px-4 sm:px-6 pb-16 space-y-10 w-full">
+ <!-- endpoints -->
+ <section class="grid sm:grid-cols-3 gap-3 text-xs">
+  <div class="card p-4"><p class="mono font-semibold" style="color:var(--lime)">POST /v1/responses</p><p class="text-zinc-400 mt-1">OpenAI-style models (GPT, DeepSeek…). Base <span class="mono text-zinc-200">https://agentrouter.org/v1</span>, body uses <span class="mono text-zinc-200">input</span>, not <span class="mono text-zinc-200">messages</span>.</p></div>
+  <div class="card p-4"><p class="mono font-semibold" style="color:var(--lime)">POST /v1/messages</p><p class="text-zinc-400 mt-1">Claude models, Anthropic format. Base <span class="mono text-zinc-200">https://agentrouter.org</span> with <strong class="text-zinc-200">no /v1</strong> in tools that append it themselves.</p></div>
+  <div class="card p-4 border-rose-900"><p class="mono font-semibold text-rose-400">✕ /v1/chat/completions</p><p class="text-zinc-400 mt-1">GPT-family models reject this now: <span class="mono text-zinc-300">does not support /v1/chat/completions, use /v1/responses</span>. That error is the fix, not a broken key.</p></div>
+ </section>
 
-  <!-- Hero Header -->
-  <div class="border-b border-zinc-800/60 py-10 text-center bg-gradient-to-b from-zinc-900/40 to-transparent">
-    <div class="max-w-3xl mx-auto px-6">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-mono mb-4">
-        <span>agentrouter.samkiel.online</span>
-      </div>
-      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">AgentRouter Integration Dashboard</h1>
-      <p class="mt-3 text-zinc-400 text-sm sm:text-base max-w-xl mx-auto">Interactive guide &amp; testing suite for Direct API, Coding Agents &amp; IDEs, and Desktop Applications.</p>
-    </div>
+ <!-- tester -->
+ <section id="tester" class="card p-5 sm:p-7 space-y-5">
+  <div class="flex items-start gap-3"><div class="stepnum">1</div><div>
+   <h2 class="text-xl font-bold text-white">Live API tester</h2>
+   <p class="text-xs text-zinc-400 mt-1">Runs in your browser, straight to agentrouter.org. Nothing is saved. If the browser request is blocked by CORS/WAF, use the generated cURL in a terminal, it carries the client headers AgentRouter expects.</p></div></div>
+  <div class="grid sm:grid-cols-2 gap-4">
+   <div><label class="block text-xs font-medium text-zinc-400 mb-1">API key</label>
+    <input id="apiKey" type="password" placeholder="sk-…" oninput="renderAll()" class="input w-full px-3 py-2.5 text-sm mono"/></div>
+   <div><label class="block text-xs font-medium text-zinc-400 mb-1">Model</label>
+    <select id="model" onchange="renderAll()" class="input w-full px-3 py-2.5 text-sm">
+     <option value="gpt-5.6-sol" selected>gpt-5.6-sol · Responses</option>
+     <option value="deepseek-v4.1-flash">deepseek-v4.1-flash · Responses</option>
+     <option value="claude-opus-5">claude-opus-5 · Messages</option>
+     <option value="claude-opus-4-8">claude-opus-4-8 · Messages</option>
+    </select></div>
   </div>
+  <div><label class="block text-xs font-medium text-zinc-400 mb-1">Message</label>
+   <textarea id="prompt" rows="2" oninput="renderAll()" class="input w-full px-3 py-2.5 text-sm mono resize-none">Explain photosynthesis in two short sentences.</textarea></div>
+  <div class="flex flex-wrap items-center gap-3">
+   <button id="sendBtn" onclick="runTest()" class="btn px-6 py-2.5 rounded-xl font-bold text-sm text-black" style="background:var(--lime)">Send request</button>
+   <span id="protoBadge" class="text-xs mono text-zinc-400"></span>
+   <label class="text-xs text-zinc-500 flex items-center gap-1.5 ml-auto"><input type="checkbox" id="legacyChat" onchange="renderAll()"/> legacy Chat Completions (non-GPT models only)</label>
+  </div>
+  <div id="result" class="hidden space-y-2">
+   <div class="flex items-center justify-between"><label class="text-xs font-medium text-zinc-400">Reply</label><span id="meta" class="text-[11px] mono text-zinc-500"></span></div>
+   <pre id="output" class="input p-4 text-sm max-h-72 overflow-y-auto text-zinc-100"></pre>
+   <details><summary class="text-xs text-zinc-500">Raw JSON</summary><pre id="raw" class="input p-4 text-[11px] mono max-h-72 overflow-y-auto text-zinc-400 mt-2"></pre></details>
+  </div>
+  <div class="pt-4 border-t border-zinc-800">
+   <div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-zinc-400">Same request as cURL</span>
+   <button onclick="copyText('curlBlock')" class="text-xs px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200">Copy</button></div>
+   <pre id="curlBlock" class="input p-3 text-xs mono overflow-x-auto" style="color:var(--lime)"></pre>
+  </div>
+ </section>
 
-  <main class="max-w-4xl mx-auto px-6 py-8 space-y-8 flex-1 w-full">
-
-    <!-- DIRECT API (SHOW FIRST) -->
-    <div id="section-opt1" class="space-y-6">
-      <div class="card rounded-xl p-6 border-rose-500/30 bg-rose-950/10 space-y-4">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <div>
-            <span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-xs font-mono font-semibold">Direct API · Blocked / Requires Spoofing ❌</span>
-            <h2 class="text-xl font-bold text-white mt-1.5">Direct API (Raw HTTP / cURL)</h2>
-          </div>
-          <a href="https://github.com/samkiell/AgentRouter/tree/main/direct-api" target="_blank" rel="noopener"
-             class="btn text-xs px-3 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200">
-            direct-api/ on GitHub →
-          </a>
-        </div>
-        <p class="text-sm text-zinc-300">Directly calling AgentRouter base URL in custom code via raw HTTP/cURL is <strong>blocked by Cloudflare WAF design</strong> without spoofing headers.</p>
-      </div>
-
-      <!-- Get API Key CTA Card -->
-      <div class="card rounded-xl p-5 space-y-3">
-        <h3 class="text-base font-semibold text-white">1. Get your key</h3>
-        <p class="text-xs text-zinc-400">Sign up and create an API key.</p>
-        <div>
-          <a href="https://agentrouter.org/register?aff=uhNr" target="_blank" rel="noopener"
-             class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 font-medium text-xs transition shadow">
-            Get free key &rarr;
-          </a>
-        </div>
-      </div>
-
-      <!-- WAF Explanation & Tester -->
-      <div class="card rounded-xl p-5 space-y-3">
-        <h3 class="text-base font-semibold text-white">Required WAF Bypass Headers</h3>
-        <p class="text-xs text-zinc-400">If attempting direct requests from custom scripts, Cloudflare WAF returns <code class="text-rose-400 font-mono">unauthorized client</code> unless client headers are spoofed:</p>
-        <pre class="bg-zinc-950 p-3 rounded text-xs font-mono text-emerald-400 overflow-x-auto">Originator: codex_cli_rs
-Version: 0.101.0
-User-Agent: codex_cli_rs/0.101.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464</pre>
-      </div>
-
-      <!-- Live Sandbox Box -->
-      <div class="card rounded-xl p-5 space-y-4">
-        <h3 class="text-sm font-semibold text-white">Live API Tester</h3>
-        
-        <div class="space-y-4">
-          <div>
-            <label class="block text-xs font-medium text-zinc-400 mb-1">API Key</label>
-            <input id="apiKey" type="password" placeholder="sk-..." oninput="renderAll()"
-                   class="input w-full rounded-lg px-3 py-2 text-sm text-white outline-none font-mono" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-zinc-400 mb-1">Model</label>
-            <select id="model" onchange="renderAll()" class="input w-full rounded-lg px-3 py-2 text-sm text-white outline-none">
-              <option value="claude-opus-5" selected>claude-opus-5</option>
-              <option value="claude-opus-4-8">claude-opus-4-8</option>
-              <option value="gpt-5.6-sol">gpt-5.6-sol</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-zinc-400 mb-1">Message</label>
-            <textarea id="prompt" rows="2" oninput="renderAll()" class="input w-full rounded-lg px-3 py-2 text-sm text-white outline-none resize-none font-mono"
-                      placeholder="Explain photosynthesis in two short sentences.">Explain photosynthesis in two short sentences.</textarea>
-          </div>
-
-          <button id="sendBtn" onclick="runTest()"
-                  class="btn w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium flex items-center justify-center gap-2">
-            <span>Send request</span>
-          </button>
-
-          <div id="result" class="hidden space-y-2 pt-2">
-            <label class="block text-xs font-medium text-zinc-400 mb-1">Response</label>
-            <pre id="output" class="input rounded-lg p-4 text-xs font-mono max-h-72 overflow-y-auto text-zinc-200"></pre>
-          </div>
-
-          <div class="pt-3 border-t border-zinc-800">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-medium text-zinc-400">Generated cURL Command</span>
-              <button onclick="copyCurl()" class="text-xs px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition">Copy cURL</button>
-            </div>
-            <pre id="curlBlock" class="input rounded-lg p-3 text-xs font-mono text-emerald-300 overflow-x-auto"></pre>
-          </div>
-        </div>
-      </div>
-
-      <!-- Code Snippets Browser -->
-      <div class="card rounded-xl p-5 space-y-4">
-        <h3 class="text-sm font-semibold text-white">7-Language Code Snippets</h3>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="setSnipLang('curl')" class="lang-tab px-3 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 text-xs text-zinc-400 font-medium" data-lang="curl">cURL</button>
-          <button onclick="setSnipLang('node')" class="lang-tab px-3 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 text-xs text-zinc-400 font-medium" data-lang="node">Node.js</button>
-          <button onclick="setSnipLang('typescript')" class="lang-tab px-3 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 text-xs text-zinc-400 font-medium active" data-lang="typescript">TypeScript</button>
-          <button onclick="setSnipLang('python')" class="lang-tab px-3 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 text-xs text-zinc-400 font-medium" data-lang="python">Python</button>
-          <button onclick="setSnipLang('go')" class="lang-tab px-3 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 text-xs text-zinc-400 font-medium" data-lang="go">Go</button>
-          <button onclick="setSnipLang('php')" class="lang-tab px-3 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 text-xs text-zinc-400 font-medium" data-lang="php">PHP</button>
-          <button onclick="setSnipLang('csharp')" class="lang-tab px-3 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 text-xs text-zinc-400 font-medium" data-lang="csharp">C#</button>
-        </div>
-        <div class="relative">
-          <button onclick="copySnippet()" class="absolute right-3 top-3 text-xs px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition z-10">Copy Snippet</button>
-          <pre id="snippetBlock" class="input rounded-lg p-4 text-xs font-mono text-zinc-200 overflow-x-auto max-h-96"></pre>
-        </div>
-      </div>
+ <!-- setup -->
+ <section id="setup" class="space-y-5">
+  <div class="flex items-start gap-3"><div class="stepnum">2</div><div>
+   <h2 class="text-xl font-bold text-white">Wire it into your tool</h2>
+   <p class="text-xs text-zinc-400 mt-1">Pick a tool, copy or download its config, swap in your key in your own editor. Back up and merge with an existing config instead of replacing it blindly, then restart the tool.</p></div></div>
+  <div class="flex flex-wrap gap-2" id="toolTabs">
+   <button class="tab active" data-tool="codex" onclick="setTool('codex')">Codex</button>
+   <button class="tab" data-tool="opencode" onclick="setTool('opencode')">OpenCode</button>
+   <button class="tab" data-tool="claude" onclick="setTool('claude')">Claude Code + Desktop</button>
+  </div>
+  <div class="card p-5 sm:p-7 space-y-4">
+   <div id="toolNotes" class="text-sm text-zinc-300 space-y-2"></div>
+   <div class="grid sm:grid-cols-2 gap-3 text-xs">
+    <div class="input p-3"><p class="text-zinc-500 mb-1">Windows</p><p class="mono text-zinc-200" id="pathWin"></p></div>
+    <div class="input p-3"><p class="text-zinc-500 mb-1">Linux / macOS</p><p class="mono text-zinc-200" id="pathUnix"></p></div>
+   </div>
+   <div class="relative">
+    <div class="absolute right-3 top-3 flex gap-2 z-10">
+     <button onclick="copyText('configBlock')" class="text-xs px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200">Copy</button>
+     <button onclick="downloadConfig()" class="text-xs px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200">Download</button>
     </div>
+    <p class="text-xs mono text-zinc-500 mb-2" id="configName"></p>
+    <pre id="configBlock" class="input p-4 text-xs mono text-zinc-200 overflow-x-auto max-h-96"></pre>
+   </div>
+   <p class="text-[11px] text-zinc-500">Config keeps the <span class="mono">YOUR_API_KEY</span> placeholder on purpose. Never share a config or clipboard copy that contains your real key.</p>
+  </div>
+ </section>
 
-    <!-- CODING AGENTS (HIDDEN BY DEFAULT) -->
-    <div id="section-opt2" class="hidden">
-      <!-- Header -->
-      <div class="card rounded-xl p-6 border-emerald-500/30 bg-emerald-950/10 space-y-4 mb-6">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <div>
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-mono font-semibold">Coding Agents · Confirmed Working ✅</span>
-            <h2 class="text-xl font-bold text-white mt-1.5">Coding Agents &amp; IDE Integration</h2>
-          </div>
-          <a href="https://agentrouter.org/docs" target="_blank" rel="noopener"
-             class="btn text-xs px-3 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200">
-            Official Docs →
-          </a>
-        </div>
-        <p class="text-sm text-zinc-300">Integrate AgentRouter directly into official coding tools and IDE extensions — no WAF spoofing needed.</p>
-        <!-- Endpoint Rule -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div class="p-3 rounded bg-zinc-950 border border-zinc-800">
-            <strong class="text-emerald-400 block mb-1">Claude / Anthropic Style</strong>
-            Base URL: <code class="text-emerald-400 font-mono">https://agentrouter.org</code> <span class="text-rose-400">(NO /v1)</span>
-          </div>
-          <div class="p-3 rounded bg-zinc-950 border border-zinc-800">
-            <strong class="text-emerald-400 block mb-1">OpenAI Compatible Style</strong>
-            Base URL: <code class="text-emerald-400 font-mono">https://agentrouter.org/v1</code> <span class="text-zinc-500">(WITH /v1)</span>
-          </div>
-        </div>
-      </div>
+ <!-- snippets -->
+ <section id="snippets" class="card p-5 sm:p-7 space-y-4">
+  <div class="flex items-start gap-3"><div class="stepnum">3</div><div>
+   <h2 class="text-xl font-bold text-white">Call it from your own code</h2>
+   <p class="text-xs text-zinc-400 mt-1">Snippets follow the model and protocol selected in the tester above. Raw clients must send the three client headers or AgentRouter returns <span class="mono text-rose-400">unauthorized client detected</span>.</p></div></div>
+  <div class="flex flex-wrap gap-2" id="langTabs"></div>
+  <div class="relative">
+   <button onclick="copyText('snippetBlock')" class="absolute right-3 top-3 text-xs px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 z-10">Copy</button>
+   <pre id="snippetBlock" class="input p-4 text-xs mono text-zinc-200 overflow-x-auto max-h-96"></pre>
+  </div>
+ </section>
 
-      <!-- Docs Layout: Sidebar + Content -->
-      <div class="flex flex-col lg:flex-row gap-6">
+ <!-- faq -->
+ <section id="faq" class="space-y-3">
+  <h2 class="text-xl font-bold text-white">When it breaks</h2>
+  <div class="card p-5 space-y-3 text-sm text-zinc-300">
+   <details><summary class="font-semibold text-white">“does not support /v1/chat/completions, use /v1/responses”</summary><p class="mt-2 text-zinc-400">Your client is speaking the old OpenAI format to a Responses-only model. Switch the endpoint to <span class="mono text-zinc-200">POST https://agentrouter.org/v1/responses</span> and send <span class="mono text-zinc-200">{"model": "…", "input": "…"}</span>. In Codex that is <span class="mono text-zinc-200">wire_api = "responses"</span>. The reply text lives in <span class="mono text-zinc-200">output[].content[].text</span>, not <span class="mono text-zinc-200">choices[0].message.content</span>.</p></details>
+   <details><summary class="font-semibold text-white">“unauthorized client detected”</summary><p class="mt-2 text-zinc-400">AgentRouter filters raw HTTP clients. Add <span class="mono text-zinc-200">Originator</span>, <span class="mono text-zinc-200">Version</span> and the matching <span class="mono text-zinc-200">User-Agent</span> headers shown in the cURL above, or use a supported tool (Codex, OpenCode, Claude via CC Switch) which sends them itself.</p></details>
+   <details><summary class="font-semibold text-white">Claude Code / Desktop will not connect directly</summary><p class="mt-2 text-zinc-400">They speak Anthropic Messages while this route serves OpenAI Responses, so they need CC Switch in between to translate: add AgentRouter as a provider with upstream format <strong class="text-zinc-200">OpenAI Responses API</strong>, endpoint <span class="mono text-zinc-200">https://agentrouter.org/v1</span>, then start routing (Claude Code) or Switch and fully restart (Claude Desktop). Codex and OpenCode speak Responses natively, no bridge needed.</p></details>
+   <details><summary class="font-semibold text-white">404 on every request</summary><p class="mt-2 text-zinc-400">Mixed-up base URLs. OpenAI-style tools need the <span class="mono text-zinc-200">/v1</span> suffix (<span class="mono text-zinc-200">https://agentrouter.org/v1</span>). Anthropic-style tools take the bare domain (<span class="mono text-zinc-200">https://agentrouter.org</span>) because they append <span class="mono text-zinc-200">/v1/messages</span> themselves.</p></details>
+   <details><summary class="font-semibold text-white">“no available channel” / “content-blocked”</summary><p class="mt-2 text-zinc-400">Channel means that model is at capacity, wait a few seconds or switch models. Content-blocked means the prompt tripped safety filtering, rephrase it. Model availability depends on your account, check your AgentRouter dashboard for what is enabled.</p></details>
+  </div>
+  <p class="text-xs text-zinc-500 text-center pt-2">Built by <a class="underline" href="https://www.samkiel.dev" target="_blank" rel="noopener">samkiel</a> · Unofficial guide, not affiliated with AgentRouter · <a class="underline" href="https://agentrouter.org/docs" target="_blank" rel="noopener">Official docs</a> · <a class="underline" href="https://github.com/samkiell/AgentRouter/issues/new" target="_blank" rel="noopener">Report a bug</a></p>
+ </section>
+</main>
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-white text-black text-xs font-semibold opacity-0 pointer-events-none transition-all">Copied</div>
 
-        <!-- Sidebar Navigation -->
-        <nav class="lg:w-56 shrink-0">
-          <div class="lg:sticky lg:top-20 space-y-4">
-            <p class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">VS Code Plugins</p>
-            <div class="space-y-0.5">
-              <div data-target="card-cline" onclick="scrollToCard('card-cline')" class="sidebar-link px-3 py-1.5 rounded-md text-xs text-zinc-400 hover:text-white hover:bg-zinc-800/60 cursor-pointer">Cline</div>
-              <div data-target="card-roo" onclick="scrollToCard('card-roo')" class="sidebar-link px-3 py-1.5 rounded-md text-xs text-zinc-400 hover:text-white hover:bg-zinc-800/60 cursor-pointer">Roo Code</div>
-              <div data-target="card-kilo" onclick="scrollToCard('card-kilo')" class="sidebar-link px-3 py-1.5 rounded-md text-xs text-zinc-400 hover:text-white hover:bg-zinc-800/60 cursor-pointer">Kilo Code</div>
-              <div data-target="card-claude-vscode" onclick="scrollToCard('card-claude-vscode')" class="sidebar-link px-3 py-1.5 rounded-md text-xs text-zinc-400 hover:text-white hover:bg-zinc-800/60 cursor-pointer">Claude Code</div>
-              <div data-target="card-copilot" onclick="scrollToCard('card-copilot')" class="sidebar-link px-3 py-1.5 rounded-md text-xs text-zinc-400 hover:text-white hover:bg-zinc-800/60 cursor-pointer">GitHub Copilot</div>
-            </div>
-            <p class="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider pt-2">CLI / Terminal</p>
-            <div class="space-y-0.5">
-              <div data-target="card-claude-cli" onclick="scrollToCard('card-claude-cli')" class="sidebar-link px-3 py-1.5 rounded-md text-xs text-zinc-400 hover:text-white hover:bg-zinc-800/60 cursor-pointer">Claude Code CLI</div>
-              <div data-target="card-cli-codex" onclick="scrollToCard('card-cli-codex')" class="sidebar-link px-3 py-1.5 rounded-md text-xs text-zinc-400 hover:text-white hover:bg-zinc-800/60 cursor-pointer">Codex CLI</div>
-              <div data-target="card-cli-qwen" onclick="scrollToCard('card-cli-qwen')" class="sidebar-link px-3 py-1.5 rounded-md text-xs text-zinc-400 hover:text-white hover:bg-zinc-800/60 cursor-pointer">Qwen Code</div>
-              <div data-target="card-cli-opencode" onclick="scrollToCard('card-cli-opencode')" class="sidebar-link px-3 py-1.5 rounded-md text-xs text-zinc-400 hover:text-white hover:bg-zinc-800/60 cursor-pointer">OpenCode</div>
-              <div data-target="card-cli-hermes" onclick="scrollToCard('card-cli-hermes')" class="sidebar-link px-3 py-1.5 rounded-md text-xs text-zinc-400 hover:text-white hover:bg-zinc-800/60 cursor-pointer">Hermes Agent</div>
-            </div>
+<script>
+const $=id=>document.getElementById(id);
+const HEADERS={Originator:'codex_cli_rs',Version:'0.101.0','User-Agent':'codex_cli_rs/0.101.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464'};
+let tool='codex', lang='curl';
+const state=()=>{const model=$('model').value,prompt=$('prompt').value.trim()||'Hi',key=$('apiKey').value.trim();
+ const proto=model.startsWith('claude')?'messages':($('legacyChat').checked?'chat':'responses');
+ return{model,prompt,key,proto}};
+const endpoint=p=>p==='messages'?'https://agentrouter.org/v1/messages':p==='chat'?'https://agentrouter.org/v1/chat/completions':'https://agentrouter.org/v1/responses';
+const bodyFor=s=>s.proto==='responses'?{model:s.model,input:s.prompt,max_output_tokens:256}:{model:s.model,max_tokens:256,messages:[{role:'user',content:s.prompt}]};
+const esc=s=>s.replace(/\\/g,'\\\\').replace(/"/g,'\\"');
 
-          </div>
-        </nav>
-
-        <!-- Content Cards -->
-        <div class="flex-1 space-y-4 min-w-0">
-
-          <!-- VS CODE PLUGINS -->
-          <!-- Cline -->
-          <div id="card-cline" class="card rounded-xl p-5 space-y-3">
-            <h3 class="text-base font-semibold text-white">Cline Extension</h3>
-            <ul class="space-y-2 text-xs text-zinc-300">
-              <li class="p-2.5 rounded bg-zinc-950 border-l-2 border-emerald-500">
-                <strong>Claude Models:</strong> API Provider = <code class="text-emerald-400 font-mono">Anthropic</code> · Custom Base URL = <code class="text-emerald-400 font-mono">https://agentrouter.org</code> <span class="text-rose-400">(NO /v1)</span> · Model = <code class="text-zinc-200 font-mono">claude-opus-4-6</code>
-              </li>
-              <li class="p-2.5 rounded bg-zinc-950 border-l-2 border-emerald-500">
-                <strong>GPT Models:</strong> API Provider = <code class="text-emerald-400 font-mono">OpenAI Compatible</code> · Base URL = <code class="text-emerald-400 font-mono">https://agentrouter.org/v1</code> · Model = <code class="text-zinc-200 font-mono">gpt-5.6-sol</code>
-              </li>
-            </ul>
-          </div>
-
-          <!-- Roo Code -->
-          <div id="card-roo" class="card rounded-xl p-5 space-y-3">
-            <h3 class="text-base font-semibold text-white">Roo Code</h3>
-            <p class="text-xs text-zinc-400">Create a Custom Provider profile and set:</p>
-            <ul class="space-y-2 text-xs text-zinc-300">
-              <li class="p-2.5 rounded bg-zinc-950 border-l-2 border-emerald-500">
-                <strong>For Claude:</strong> Anthropic Base URL = <code class="text-emerald-400 font-mono">https://agentrouter.org</code> <span class="text-rose-400">(NO /v1)</span> · API Key = your AgentRouter key
-              </li>
-              <li class="p-2.5 rounded bg-zinc-950 border-l-2 border-emerald-500">
-                <strong>For GPT:</strong> OpenAI Base URL = <code class="text-emerald-400 font-mono">https://agentrouter.org/v1</code> · API Key = your AgentRouter key
-              </li>
-            </ul>
-          </div>
-
-          <!-- Kilo Code -->
-          <div id="card-kilo" class="card rounded-xl p-5 space-y-3">
-            <h3 class="text-base font-semibold text-white">Kilo Code</h3>
-            <p class="text-xs text-zinc-400">Create a Custom Provider profile and set:</p>
-            <ul class="space-y-2 text-xs text-zinc-300">
-              <li class="p-2.5 rounded bg-zinc-950 border-l-2 border-emerald-500">
-                <strong>For Claude:</strong> Anthropic Base URL = <code class="text-emerald-400 font-mono">https://agentrouter.org</code> <span class="text-rose-400">(NO /v1)</span> · API Key = your AgentRouter key
-              </li>
-              <li class="p-2.5 rounded bg-zinc-950 border-l-2 border-emerald-500">
-                <strong>For GPT:</strong> OpenAI Base URL = <code class="text-emerald-400 font-mono">https://agentrouter.org/v1</code> · API Key = your AgentRouter key
-              </li>
-            </ul>
-          </div>
-
-          <!-- Claude Code (VS Code Extension) -->
-          <div id="card-claude-vscode" class="card rounded-xl p-5 space-y-3">
-            <h3 class="text-base font-semibold text-white">Claude Code (VS Code Extension)</h3>
-            <p class="text-xs text-zinc-400">Search for <strong>Claude Code</strong> in VS Code Extensions and install it. If required by your system, install the local CLI runner once (<code class="text-zinc-300 font-mono">claude --version</code>):</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <div class="p-2.5 bg-zinc-950 rounded border border-zinc-800 font-mono text-emerald-300 text-[11px] overflow-x-auto">
-                <span class="text-zinc-500 font-sans block mb-1">macOS / Linux / WSL</span>
-                curl -fsSL https://claude.ai/install.sh | bash
-              </div>
-              <div class="p-2.5 bg-zinc-950 rounded border border-zinc-800 font-mono text-emerald-300 text-[11px] overflow-x-auto">
-                <span class="text-zinc-500 font-sans block mb-1">Windows PowerShell</span>
-                irm https://claude.ai/install.ps1 | iex
-              </div>
-            </div>
-            <p class="text-xs text-zinc-400">Open VS Code User Settings JSON (<code class="text-zinc-300 font-mono">Cmd/Ctrl+Shift+P → Open User Settings (JSON)</code>) and add:</p>
-            <pre class="bg-zinc-950 p-3 rounded text-xs font-mono text-emerald-300 overflow-x-auto">{
-  "claudeCode.environmentVariables": [
-    { "name": "ANTHROPIC_AUTH_TOKEN", "value": "your-agentrouter-api-key" },
-    { "name": "ANTHROPIC_BASE_URL", "value": "https://agentrouter.org" },
-    { "name": "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY", "value": "1" },
-    { "name": "ANTHROPIC_MODEL", "value": "claude-opus-4-8" }
-  ],
-  "claudeCode.disableLoginPrompt": true,
-  "claudeCode.initialPermissionMode": "acceptEdits"
-}</pre>
-            <p class="text-xs text-zinc-400">On the Claude Code plugin details page, click <strong>Gear → Settings</strong> and enable <strong>Disable Login Prompt</strong> to stop official login popups.</p>
-          </div>
-
-          <!-- GitHub Copilot -->
-          <div id="card-copilot" class="card rounded-xl p-5 space-y-2">
-            <h3 class="text-base font-semibold text-white">GitHub Copilot</h3>
-            <p class="text-xs text-zinc-400">Copilot supports custom model endpoints. Set AgentRouter as the provider using OpenAI-compatible base URL <code class="text-emerald-400 font-mono">https://agentrouter.org/v1</code> with your API key.</p>
-          </div>
-
-          <!-- CLI / TERMINAL -->
-          <!-- Claude Code CLI -->
-          <div id="card-claude-cli" class="card rounded-xl p-5 space-y-3">
-            <h3 class="text-base font-semibold text-white">Claude Code CLI</h3>
-            <p class="text-xs text-zinc-400">Uses Anthropic-compatible config. Base URL does <strong class="text-rose-400">NOT</strong> include <code class="font-mono text-rose-400">/v1</code>. Do not mix with OpenAI endpoints.</p>
-            <ol class="list-decimal list-inside space-y-3 text-xs text-zinc-300">
-              <li>Requires <strong>Node.js 18+</strong>. Check: <code class="text-emerald-400 font-mono">node --version</code></li>
-              <li>Install: <code class="text-emerald-400 font-mono">npm install -g @anthropic-ai/claude-code@latest</code></li>
-              <li>Verify: <code class="text-emerald-400 font-mono">claude --version</code></li>
-              <li>Set environment variables:
-                <div class="mt-2 space-y-2">
-                  <p class="text-[11px] font-medium text-zinc-500">macOS / Linux</p>
-                  <pre class="bg-zinc-950 p-3 rounded text-xs font-mono text-emerald-300 overflow-x-auto">export ANTHROPIC_AUTH_TOKEN="your-agentrouter-api-key"
-export ANTHROPIC_BASE_URL="https://agentrouter.org"
-export ANTHROPIC_MODEL="claude-opus-4-6"</pre>
-                  <p class="text-[11px] font-medium text-zinc-500">Windows PowerShell</p>
-                  <pre class="bg-zinc-950 p-3 rounded text-xs font-mono text-emerald-300 overflow-x-auto">$env:ANTHROPIC_AUTH_TOKEN="your-agentrouter-api-key"
-$env:ANTHROPIC_BASE_URL="https://agentrouter.org"
-$env:ANTHROPIC_MODEL="claude-opus-4-6"</pre>
-                </div>
-              </li>
-              <li>Run: <code class="text-emerald-400 font-mono">claude</code></li>
-            </ol>
-            <div class="p-3 rounded bg-zinc-950 border-l-2 border-amber-500 text-xs text-zinc-300">
-              <strong class="text-amber-400">⚠ Note:</strong> If you previously logged into Claude Pro/Max/Team, the env vars override your subscription login. To restore subscription, <code class="font-mono text-zinc-400">unset ANTHROPIC_AUTH_TOKEN ANTHROPIC_BASE_URL ANTHROPIC_MODEL</code> and restart <code class="font-mono text-zinc-400">claude</code>.
-            </div>
-            <div class="text-xs text-zinc-400">
-              Available models: <code class="font-mono text-zinc-300">claude-opus-4-6</code> (default) · <code class="font-mono text-zinc-300">claude-opus-4-7</code> · <code class="font-mono text-zinc-300">claude-opus-4-8</code>
-            </div>
-          </div>
-
-          <!-- Other CLI Tools -->
-          <div id="card-cli-tools" class="card rounded-xl p-5 space-y-3">
-            <h3 class="text-base font-semibold text-white">Other CLI Tools</h3>
-            <p class="text-xs text-zinc-400">These CLI agents support custom endpoints via environment variables:</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-zinc-300">
-              <div id="card-cli-codex" class="p-2.5 rounded bg-zinc-950 border-l-2 border-emerald-500">
-                <strong>Codex CLI:</strong> Set <code class="font-mono text-emerald-400">OPENAI_BASE_URL=https://agentrouter.org/v1</code>
-              </div>
-              <div id="card-cli-qwen" class="p-2.5 rounded bg-zinc-950 border-l-2 border-emerald-500">
-                <strong>Qwen Code:</strong> Set base URL to <code class="font-mono text-emerald-400">https://agentrouter.org/v1</code>
-              </div>
-              <div id="card-cli-opencode" class="p-2.5 rounded bg-zinc-950 border-l-2 border-emerald-500">
-                <strong>OpenCode:</strong> Set base URL to <code class="font-mono text-emerald-400">https://agentrouter.org/v1</code>
-              </div>
-              <div id="card-cli-hermes" class="p-2.5 rounded bg-zinc-950 border-l-2 border-emerald-500">
-                <strong>Hermes Agent:</strong> Set base URL to <code class="font-mono text-emerald-400">https://agentrouter.org/v1</code>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- DESKTOP APPS (HIDDEN BY DEFAULT) -->
-    <div id="section-opt3" class="space-y-6 hidden">
-      <div class="card rounded-xl p-6 border-emerald-500/30 bg-emerald-950/10 space-y-4">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <div>
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-mono font-semibold">Desktop Apps · Confirmed Working ✅</span>
-            <h2 class="text-xl font-bold text-white mt-1.5">Desktop Applications Integration</h2>
-          </div>
-          <a href="https://github.com/samkiell/AgentRouter/tree/main/desktop-apps" target="_blank" rel="noopener"
-             class="btn text-xs px-3 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200">
-            desktop-apps/ on GitHub →
-          </a>
-        </div>
-        <p class="text-sm text-zinc-300">Use AgentRouter inside Claude Desktop, Cowork, Cursor, or any desktop AI application supporting custom API endpoints.</p>
-      </div>
-
-      <div class="space-y-4">
-        <div class="card rounded-xl p-5 space-y-3">
-          <h3 class="text-base font-semibold text-white">General Endpoint Rule</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div class="p-3 rounded bg-zinc-950 border border-zinc-800">
-              <strong class="text-emerald-400 block mb-1">Claude / Anthropic Style</strong>
-              Base URL: <code class="text-emerald-400 font-mono">https://agentrouter.org</code> (NO /v1)
-            </div>
-            <div class="p-3 rounded bg-zinc-950 border border-zinc-800">
-              <strong class="text-emerald-400 block mb-1">OpenAI Style</strong>
-              Base URL: <code class="text-emerald-400 font-mono">https://agentrouter.org/v1</code> (WITH /v1)
-            </div>
-          </div>
-        </div>
-
-        <div class="card rounded-xl p-5 space-y-3">
-          <h3 class="text-base font-semibold text-white">Claude App (Desktop) Instructions</h3>
-          <p class="text-xs text-zinc-400">Claude App is an IDE / desktop Harness that connects to AgentRouter through a third-party inference gateway.</p>
-          
-          <div class="p-3 rounded bg-amber-950/40 border-l-2 border-amber-500 text-xs text-amber-200/90">
-            <strong class="text-amber-400 font-medium">⚠️ WARNING:</strong> You need to enable developer mode before you can configure the gateway.
-          </div>
-
-          <h4 class="text-xs font-semibold text-zinc-200 pt-1">Installation and configuration steps</h4>
-          <ol class="list-decimal list-inside space-y-2.5 text-xs text-zinc-300">
-            <li><strong>Enable developer mode:</strong> <code class="text-zinc-200 font-mono bg-zinc-950 px-1.5 py-0.5 rounded border border-zinc-800">Help → Troubleshooting → Enable developer mode</code></li>
-            <li>
-              <strong>Configure AgentRouter Gateway:</strong>
-              <div class="mt-2 overflow-x-auto">
-                <table class="w-full text-left text-xs border-collapse border border-zinc-800 rounded">
-                  <thead>
-                    <tr class="bg-zinc-950 text-zinc-300 border-b border-zinc-800">
-                      <th class="py-2 px-3 font-semibold border-r border-zinc-800">Configuration Item</th>
-                      <th class="py-2 px-3 font-semibold">Fill in the content</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-zinc-800 text-zinc-300">
-                    <tr>
-                      <td class="py-2 px-3 font-mono text-zinc-400 border-r border-zinc-800">Gateway base URL</td>
-                      <td class="py-2 px-3"><code class="text-emerald-400 font-mono">https://agentrouter.org</code></td>
-                    </tr>
-                    <tr>
-                      <td class="py-2 px-3 font-mono text-zinc-400 border-r border-zinc-800">Gateway API key</td>
-                      <td class="py-2 px-3 text-zinc-300">The API Key you applied for at AgentRouter</td>
-                    </tr>
-                    <tr>
-                      <td class="py-2 px-3 font-mono text-zinc-400 border-r border-zinc-800">Gateway auth scheme</td>
-                      <td class="py-2 px-3"><code class="text-emerald-400 font-mono">bearer</code></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </li>
-            <li><strong>Apply and restart:</strong> Click <code class="text-zinc-200 font-mono bg-zinc-950 px-1.5 py-0.5 rounded border border-zinc-800">Apply locally → Relaunch now</code>, and after restarting, select the model in the lower left corner to use it.</li>
-          </ol>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bug or Question Section -->
-    <section class="card rounded-xl p-6 space-y-3">
-      <h3 class="text-sm font-semibold text-white">Bug or Question?</h3>
-      <p class="text-xs text-zinc-400">Open an issue on GitHub to report unexpected behavior or ask questions.</p>
-      
-      <div class="space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <select id="issueType" class="input rounded-lg px-3 py-2 text-xs text-white outline-none">
-            <option value="🐛 Bug Report">🐛 Bug Report</option>
-            <option value="❓ Confusion / Question">❓ Confusion / Question</option>
-            <option value="💡 Feature Suggestion">💡 Feature Suggestion</option>
-          </select>
-          <input id="issueTitle" type="text" placeholder="Summary / issue title..." class="input sm:col-span-2 rounded-lg px-3 py-2 text-xs text-white outline-none" />
-        </div>
-        <div>
-          <textarea id="issueBody" rows="3" placeholder="Describe the issue or details here..." class="input w-full rounded-lg px-3 py-2 text-xs text-white outline-none resize-none font-sans"></textarea>
-        </div>
-        <div class="flex items-center gap-3">
-          <button onclick="openGitHubIssue()" class="btn px-4 py-2 rounded-lg border border-zinc-700 bg-zinc-800 hover:bg-zinc-700 text-white text-xs font-medium inline-flex items-center gap-1.5">
-            Report on GitHub →
-          </button>
-          <a href="https://github.com/samkiell/AgentRouter/issues/new" target="_blank" rel="noopener" class="text-xs text-zinc-400 hover:text-white underline">
-            Direct GitHub Link
-          </a>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <footer class="border-t border-zinc-800/80 py-8 text-center text-xs text-zinc-500 mt-auto">
-    <p>Made with garri💔 by <a href="https://samkiel.online" target="_blank" class="text-zinc-300 hover:underline">ѕαмкιєℓ.∂єν</a></p>
-    <p class="mt-2 flex justify-center gap-4 text-xs">
-      <a href="https://github.com/samkiell/AgentRouter" target="_blank" class="hover:text-zinc-300 transition">GitHub Repository</a>
-      <span>·</span>
-      <a href="https://agentrouter.org/register?aff=uhNr" target="_blank" class="hover:text-zinc-300 transition">Get API Key</a>
-      <span>·</span>
-      <a href="https://github.com/samkiell/AgentRouter/issues" target="_blank" class="hover:text-zinc-300 transition">GitHub Issues</a>
-    </p>
-  </footer>
-
-  <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 right-5 px-4 py-2.5 rounded-lg bg-zinc-800 border border-zinc-700 text-white text-xs font-medium shadow-2xl transition-all duration-300 opacity-0 translate-y-4 pointer-events-none z-50"></div>
-
-  <script>
-    function highlightSidebar(targetId) {
-      document.querySelectorAll('.sidebar-link').forEach(link => {
-        if (link.getAttribute('data-target') === targetId) {
-          link.classList.add('active');
-        } else {
-          link.classList.remove('active');
-        }
-      });
-    }
-
-    function scrollToCard(id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      highlightSidebar(id);
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.classList.remove('card-highlight');
-      void el.offsetWidth; // force reflow to restart animation
-      el.classList.add('card-highlight');
-      setTimeout(() => el.classList.remove('card-highlight'), 2000);
-    }
-
-    const cardObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          highlightSidebar(entry.target.id);
-        }
-      });
-    }, { root: null, rootMargin: '-20% 0px -50% 0px', threshold: 0.1 });
-
-    document.addEventListener('DOMContentLoaded', () => {
-      document.querySelectorAll('#section-opt2 [id^="card-"]').forEach(card => cardObserver.observe(card));
-    });
-
-    let activeSnipLang = 'typescript';
-
-    const getKey = (k, envExpr) => k ? `"${k}"` : envExpr;
-
-    const SNIPPETS = {
-      curl: (k, m, mode) => mode === 'claude' ? `#!/usr/bin/env bash
-# Run: bash claude.sh
-
-export AGENTROUTER_API_KEY="${k || 'your_api_key_here'}"
-
-curl -s -X POST https://agentrouter.org/v1/messages \\
-  -H "Authorization: Bearer $AGENTROUTER_API_KEY" \\
-  -H "x-api-key: $AGENTROUTER_API_KEY" \\
-  -H "Content-Type: application/json" \\
-  -H "anthropic-version: 2023-06-01" \\
-  -H "Originator: codex_cli_rs" \\
-  -H "Version: 0.101.0" \\
-  -H "User-Agent: codex_cli_rs/0.101.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464" \\
-  -d '{
-    "model": "${m}",
-    "max_tokens": 256,
-    "messages": [{"role": "user", "content": "Hi"}]
-  }'` : `#!/usr/bin/env bash
-# Run: bash chat.sh
-
-export AGENTROUTER_API_KEY="${k || 'your_api_key_here'}"
-
-curl -s -X POST https://agentrouter.org/v1/chat/completions \\
-  -H "Authorization: Bearer $AGENTROUTER_API_KEY" \\
-  -H "Content-Type: application/json" \\
-  -H "Originator: codex_cli_rs" \\
-  -H "Version: 0.101.0" \\
-  -H "User-Agent: codex_cli_rs/0.101.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464" \\
-  -d '{
-    "model": "${m}",
-    "messages": [{"role": "user", "content": "Hi"}],
-    "max_tokens": 256
-  }'`,
-
-      node: (k, m, mode) => mode === 'claude' ? `// Install: (built-in https)
-// Run: node claude.js
-
-const https = require("https");
-
-const apiKey = ${getKey(k, 'process.env.AGENTROUTER_API_KEY')};
-const body = JSON.stringify({
-  model: "${m}",
-  max_tokens: 256,
-  messages: [{ role: "user", content: "Hi" }],
-});
-
-const req = https.request({
-  hostname: "agentrouter.org",
-  path: "/v1/messages",
+function curlFor(s,withKey){
+ const k=withKey&&s.key?s.key:'YOUR_API_KEY';
+ let h=`curl -s -X POST ${endpoint(s.proto)} \\\n  -H "Authorization: Bearer ${k}" \\\n  -H "Content-Type: application/json" \\\n`;
+ if(s.proto==='messages')h+=`  -H "x-api-key: ${k}" \\\n  -H "anthropic-version: 2023-06-01" \\\n`;
+ h+=`  -H "Originator: ${HEADERS.Originator}" \\\n  -H "Version: ${HEADERS.Version}" \\\n  -H "User-Agent: ${HEADERS['User-Agent']}" \\\n`;
+ return h+`  -d '${JSON.stringify(bodyFor(s))}'`;
+}
+const SNIPPETS={
+curl:s=>curlFor(s,false),
+node:s=>`const res = await fetch("${endpoint(s.proto)}", {
   method: "POST",
   headers: {
-    "Authorization": \`Bearer \${apiKey}\`,
-    "x-api-key": apiKey,
-    "Content-Type": "application/json",
-    "anthropic-version": "2023-06-01",
-    "Originator": "codex_cli_rs",
-    "Version": "0.101.0",
-    "User-Agent": "codex_cli_rs/0.101.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464",
-    "Content-Length": Buffer.byteLength(body),
+    "Authorization": \`Bearer \${process.env.AGENTROUTER_API_KEY}\`,
+    "Content-Type": "application/json",${s.proto==='messages'?'\n    "x-api-key": process.env.AGENTROUTER_API_KEY,\n    "anthropic-version": "2023-06-01",':''}
+    "Originator": "${HEADERS.Originator}",
+    "Version": "${HEADERS.Version}",
+    "User-Agent": "${HEADERS['User-Agent']}"
   },
-}, (res) => {
-  let data = "";
-  res.on("data", chunk => data += chunk);
-  res.on("end", () => {
-    try {
-      const json = JSON.parse(data);
-      console.log(json?.content?.[0]?.text ?? json?.error?.message ?? data);
-    } catch {
-      console.log(data);
-    }
-  });
+  body: JSON.stringify(${JSON.stringify(bodyFor(s),null,2).replace(/\n/g,'\n  ')})
 });
+const data = await res.json();
+console.log(${s.proto==='responses'?'data.output?.at(-1)?.content?.[0]?.text':s.proto==='messages'?'data.content?.[0]?.text':'data.choices?.[0]?.message?.content'});`,
+typescript:s=>`type ${s.proto==='responses'?'ResponsesReply':'Reply'} = ${s.proto==='responses'?'{ output?: { content?: { text?: string }[] }[] }':s.proto==='messages'?'{ content?: { text?: string }[] }':'{ choices?: { message?: { content?: string } }[] }'};
 
-req.on("error", console.error);
-req.write(body);
-req.end();` : `// Install: npm install openai
-// Run: node openai.js
-
-const OpenAI = require("openai");
-
-const client = new OpenAI({
-  apiKey: ${getKey(k, 'process.env.AGENTROUTER_API_KEY')},
-  baseURL: "https://agentrouter.org/v1",
-  defaultHeaders: {
-    Originator: "codex_cli_rs",
-    Version: "0.101.0",
-    "User-Agent": "codex_cli_rs/0.101.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464",
-  },
-});
-
-async function main() {
-  const completion = await client.chat.completions.create({
-    model: "${m}",
-    messages: [{ role: "user", content: "Hi" }],
-    max_tokens: 256,
-  });
-  console.log(completion?.choices?.[0]?.message?.content);
-}
-
-main().catch(console.error);`,
-
-      typescript: (k, m, mode) => mode === 'claude' ? `// Install: npm install tsx
-// Run: npx tsx claude.ts
-
-import * as https from "https";
-
-const apiKey = ${getKey(k, 'process.env.AGENTROUTER_API_KEY')};
-const body = JSON.stringify({
-  model: "${m}",
-  max_tokens: 256,
-  messages: [{ role: "user", content: "Hi" }],
-});
-
-const req = https.request({
-  hostname: "agentrouter.org",
-  path: "/v1/messages",
+const res = await fetch("${endpoint(s.proto)}", {
   method: "POST",
   headers: {
-    "Authorization": \`Bearer \${apiKey}\`,
-    "x-api-key": apiKey,
-    "Content-Type": "application/json",
-    "anthropic-version": "2023-06-01",
-    "Originator": "codex_cli_rs",
-    "Version": "0.101.0",
-    "User-Agent": "codex_cli_rs/0.101.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464",
-    "Content-Length": Buffer.byteLength(body),
+    Authorization: \`Bearer \${process.env.AGENTROUTER_API_KEY}\`,
+    "Content-Type": "application/json",${s.proto==='messages'?'\n    "x-api-key": process.env.AGENTROUTER_API_KEY!,\n    "anthropic-version": "2023-06-01",':''}
+    Originator: "${HEADERS.Originator}",
+    Version: "${HEADERS.Version}",
+    "User-Agent": "${HEADERS['User-Agent']}"
   },
-}, (res) => {
-  let data = "";
-  res.on("data", (chunk: string) => data += chunk);
-  res.on("end", () => {
-    try {
-      const json = JSON.parse(data);
-      console.log(json?.content?.[0]?.text ?? json?.error?.message ?? data);
-    } catch {
-      console.log(data);
-    }
-  });
+  body: JSON.stringify(${JSON.stringify(bodyFor(s))})
 });
+const data = (await res.json()) as ${s.proto==='responses'?'ResponsesReply':'Reply'};
+console.log(${s.proto==='responses'?'data.output?.at(-1)?.content?.[0]?.text':s.proto==='messages'?'data.content?.[0]?.text':'data.choices?.[0]?.message?.content'});`,
+python:s=>`import os, requests
 
-req.on("error", console.error);
-req.write(body);
-req.end();` : `// Install: npm install openai tsx
-// Run: npx tsx openai.ts
-
-import OpenAI from "openai";
-
-const client = new OpenAI({
-  apiKey: ${getKey(k, 'process.env.AGENTROUTER_API_KEY')},
-  baseURL: "https://agentrouter.org/v1",
-  defaultHeaders: {
-    Originator: "codex_cli_rs",
-    Version: "0.101.0",
-    "User-Agent": "codex_cli_rs/0.101.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464",
-  },
-});
-
-async function main() {
-  const completion = await client.chat.completions.create({
-    model: "${m}",
-    messages: [{ role: "user", content: "Hi" }],
-    max_tokens: 256,
-  });
-  console.log(completion?.choices?.[0]?.message?.content);
-}
-
-main().catch(console.error);`,
-
-      python: (k, m, mode) => mode === 'claude' ? `# Install: pip install requests
-# Run: python claude.py
-
-import os
-import requests
-
-api_key = ${getKey(k, 'os.getenv("AGENTROUTER_API_KEY")')}
-
-response = requests.post(
-    "https://agentrouter.org/v1/messages",
+r = requests.post(
+    "${endpoint(s.proto)}",
     headers={
-        "Authorization": f"Bearer {api_key}",
-        "x-api-key": api_key,
-        "Content-Type": "application/json",
-        "anthropic-version": "2023-06-01",
-        "Originator": "codex_cli_rs",
-        "Version": "0.101.0",
-        "User-Agent": "codex_cli_rs/0.101.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464",
+        "Authorization": f"Bearer {os.environ['AGENTROUTER_API_KEY']}",
+        "Content-Type": "application/json",${s.proto==='messages'?'\n        "x-api-key": os.environ["AGENTROUTER_API_KEY"],\n        "anthropic-version": "2023-06-01",':''}
+        "Originator": "${HEADERS.Originator}",
+        "Version": "${HEADERS.Version}",
+        "User-Agent": "${HEADERS['User-Agent']}",
     },
-    json={
-        "model": "${m}",
-        "max_tokens": 256,
-        "messages": [{"role": "user", "content": "Hi"}],
-    },
+    json=${JSON.stringify(bodyFor(s))},
 )
-
-try:
-    data = response.json()
-    print(data.get("content", [{}])[0].get("text", response.text))
-except Exception:
-    print(response.text)` : `# Install: pip install openai
-# Run: python openai.py
-
-import os
-from openai import OpenAI
-
-client = OpenAI(
-    api_key=${getKey(k, 'os.getenv("AGENTROUTER_API_KEY")')},
-    base_url="https://agentrouter.org/v1",
-    default_headers={
-        "Originator": "codex_cli_rs",
-        "Version": "0.101.0",
-        "User-Agent": "codex_cli_rs/0.101.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464",
-    },
-)
-
-completion = client.chat.completions.create(
-    model="${m}",
-    messages=[{"role": "user", "content": "Hi"}],
-    max_tokens=256,
-)
-
-print(completion.choices[0].message.content)`,
-
-      go: (k, m, mode) => mode === 'claude' ? `// Install: go mod init app && go mod tidy
-// Run: go run claude.go
-
-package main
-
-import (
-	"bytes"
-	"encoding/json"
-	"fmt"
-	"io"
-	"net/http"
-	"os"
-)
-
-func main() {
-	apiKey := ${getKey(k, 'os.Getenv("AGENTROUTER_API_KEY")')}
-
-	body, _ := json.Marshal(map[string]any{
-		"model":      "${m}",
-		"max_tokens": 256,
-		"messages":   []map[string]string{{"role": "user", "content": "Hi"}},
-	})
-
-	req, _ := http.NewRequest("POST", "https://agentrouter.org/v1/messages", bytes.NewBuffer(body))
-	req.Header.Set("Authorization", "Bearer "+apiKey)
-	req.Header.Set("x-api-key", apiKey)
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("anthropic-version", "2023-06-01")
-	req.Header.Set("Originator", "codex_cli_rs")
-	req.Header.Set("Version", "0.101.0")
-	req.Header.Set("User-Agent", "codex_cli_rs/0.101.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464")
-
-	resp, err := (&http.Client{}).Do(req)
-	if err != nil {
-		fmt.Println("Error:", err)
-		return
-	}
-	defer resp.Body.Close()
-	b, _ := io.ReadAll(resp.Body)
-
-	var out map[string]any
-	json.Unmarshal(b, &out)
-	if content, ok := out["content"].([]any); ok && len(content) > 0 {
-		if text, ok := content[0].(map[string]any)["text"].(string); ok {
-			fmt.Println(text)
-			return
-		}
-	}
-	fmt.Println(string(b))
-}` : `// Install: go mod init app && go mod tidy
-// Run: go run main.go
-
-package main
-
-import (
-	"bytes"
-	"encoding/json"
-	"fmt"
-	"io"
-	"net/http"
-	"os"
-)
-
-func main() {
-	apiKey := ${getKey(k, 'os.Getenv("AGENTROUTER_API_KEY")')}
-
-	body, _ := json.Marshal(map[string]any{
-		"model":      "${m}",
-		"max_tokens": 256,
-		"messages":   []map[string]string{{"role": "user", "content": "Hi"}},
-	})
-
-	req, _ := http.NewRequest("POST", "https://agentrouter.org/v1/chat/completions", bytes.NewBuffer(body))
-	req.Header.Set("Authorization", "Bearer "+apiKey)
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Originator", "codex_cli_rs")
-	req.Header.Set("Version", "0.101.0")
-	req.Header.Set("User-Agent", "codex_cli_rs/0.101.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464")
-
-	resp, err := (&http.Client{}).Do(req)
-	if err != nil {
-		fmt.Println("Error:", err)
-		return
-	}
-	defer resp.Body.Close()
-	b, _ := io.ReadAll(resp.Body)
-
-	var out map[string]any
-	json.Unmarshal(b, &out)
-	if choices, ok := out["choices"].([]any); ok && len(choices) > 0 {
-		if msg, ok := choices[0].(map[string]any)["message"].(map[string]any); ok {
-			fmt.Println(msg["content"])
-			return
-		}
-	}
-	fmt.Println(string(b))
-}`,
-
-      php: (k, m, mode) => mode === 'claude' ? `<?php
-// Run: php claude.php
-
-$apiKey = ${getKey(k, 'getenv("AGENTROUTER_API_KEY")')};
-
-$ch = curl_init('https://agentrouter.org/v1/messages');
+print(r.json())`,
+go:s=>`body, _ := json.Marshal(map[string]any{${s.proto==='responses'?`"model": "${s.model}", "input": "${esc(s.prompt)}", "max_output_tokens": 256`:`"model": "${s.model}", "max_tokens": 256, "messages": []map[string]string{{"role": "user", "content": "${esc(s.prompt)}"}}`}})
+req, _ := http.NewRequest("POST", "${endpoint(s.proto)}", bytes.NewBuffer(body))
+req.Header.Set("Authorization", "Bearer "+os.Getenv("AGENTROUTER_API_KEY"))
+req.Header.Set("Content-Type", "application/json")${s.proto==='messages'?'\nreq.Header.Set("x-api-key", os.Getenv("AGENTROUTER_API_KEY"))\nreq.Header.Set("anthropic-version", "2023-06-01")':''}
+req.Header.Set("Originator", "${HEADERS.Originator}")
+req.Header.Set("Version", "${HEADERS.Version}")
+req.Header.Set("User-Agent", "${HEADERS['User-Agent']}")
+resp, err := http.DefaultClient.Do(req)`,
+php:s=>`<?php
+$ch = curl_init('${endpoint(s.proto)}');
 curl_setopt_array($ch, [
-    CURLOPT_POST => true,
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_HTTPHEADER => [
-        "Authorization: Bearer $apiKey",
-        "x-api-key: $apiKey",
-        'Content-Type: application/json',
-        'anthropic-version: 2023-06-01',
-        'Originator: codex_cli_rs',
-        'Version: 0.101.0',
-        'User-Agent: codex_cli_rs/0.101.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464',
-    ],
-    CURLOPT_POSTFIELDS => json_encode([
-        'model' => '${m}',
-        'max_tokens' => 256,
-        'messages' => [['role' => 'user', 'content' => 'Hi']],
-    ]),
+  CURLOPT_RETURNTRANSFER => true,
+  CURLOPT_POST => true,
+  CURLOPT_HTTPHEADER => [
+    'Authorization: Bearer ' . getenv('AGENTROUTER_API_KEY'),
+    'Content-Type: application/json',${s.proto==='messages'?"\n    'x-api-key: ' . getenv('AGENTROUTER_API_KEY'),\n    'anthropic-version: 2023-06-01',":''}
+    'Originator: ${HEADERS.Originator}',
+    'Version: ${HEADERS.Version}',
+    'User-Agent: ${HEADERS['User-Agent']}',
+  ],
+  CURLOPT_POSTFIELDS => json_encode(${JSON.stringify(bodyFor(s))}),
 ]);
+echo curl_exec($ch);`,
+csharp:s=>`using var client = new HttpClient();
+var req = new HttpRequestMessage(HttpMethod.Post, "${endpoint(s.proto)}");
+req.Headers.Add("Authorization", $"Bearer {Environment.GetEnvironmentVariable("AGENTROUTER_API_KEY")}");${s.proto==='messages'?'\nreq.Headers.Add("x-api-key", Environment.GetEnvironmentVariable("AGENTROUTER_API_KEY"));\nreq.Headers.Add("anthropic-version", "2023-06-01");':''}
+req.Headers.Add("Originator", "${HEADERS.Originator}");
+req.Headers.Add("Version", "${HEADERS.Version}");
+req.Headers.Add("User-Agent", "${HEADERS['User-Agent']}");
+req.Content = new StringContent(
+  """${JSON.stringify(bodyFor(s))}""",
+  System.Text.Encoding.UTF8, "application/json");
+var res = await client.SendAsync(req);
+Console.WriteLine(await res.Content.ReadAsStringAsync());`
+};
+const LANGS={curl:'cURL',node:'Node.js',typescript:'TypeScript',python:'Python',go:'Go',php:'PHP',csharp:'C#'};
 
-$result = json_decode(curl_exec($ch), true);
-curl_close($ch);
-echo ($result['content'][0]['text'] ?? json_encode($result)) . "\n";` : `<?php
-// Run: php openai.php
+const TOOLS={
+codex:{name:'config.toml',win:'%USERPROFILE%\\.codex\\config.toml',unix:'~/.codex/config.toml',
+ notes:`<p>Codex speaks the Responses API natively, so this is a direct connection, no bridge. The key line is <span class="mono text-zinc-100">wire_api = "responses"</span>, older guides with <span class="mono text-zinc-100">"chat"</span> are what produce the completions error.</p>`,
+ config:m=>`model = "${m.startsWith('claude')?'gpt-5.6-sol':m}"
+model_provider = "agentrouter"
+preferred_auth_method = "apikey"
 
-$apiKey = ${getKey(k, 'getenv("AGENTROUTER_API_KEY")')};
+[model_providers.agentrouter]
+name = "AgentRouter"
+base_url = "https://agentrouter.org/v1"
+wire_api = "responses"
+experimental_bearer_token = "YOUR_API_KEY"`},
+opencode:{name:'opencode.jsonc',win:'%USERPROFILE%\\.config\\opencode\\opencode.jsonc',unix:'~/.config/opencode/opencode.jsonc',
+ notes:`<p>OpenCode's OpenAI provider talks Responses under the hood. Add the provider, restart, then pick the model with <span class="mono text-zinc-100">/models</span>. Use your existing opencode.json if you have one instead of creating both.</p>`,
+ config:m=>JSON.stringify({$schema:'https://opencode.ai/config.json',provider:{agentrouter:{name:'AgentRouter',npm:'@ai-sdk/openai',options:{baseURL:'https://agentrouter.org/v1',apiKey:'YOUR_API_KEY'},models:{[m.startsWith('claude')?'deepseek-v4.1-flash':m]:{name:m.startsWith('claude')?'DeepSeek V4.1 Flash':m}}}}},null,2)},
+claude:{name:'settings.json (via CC Switch)',win:'%USERPROFILE%\\.claude\\settings.json',unix:'~/.claude/settings.json',
+ notes:`<p>Claude Code and Claude Desktop speak Anthropic Messages, this route serves OpenAI Responses, so <strong class="text-white">CC Switch sits in between and translates</strong>. In CC Switch add a provider: endpoint <span class="mono text-zinc-100">https://agentrouter.org/v1</span>, upstream format <span class="mono text-zinc-100">OpenAI Responses API</span>, your key raw without "Bearer", model mapping to the model below. Then start routing for Claude Code, or Switch and fully restart Claude Desktop. The file below is the provider-side reference, CC Switch manages the live local URL itself, do not overwrite it.</p>`,
+ config:m=>JSON.stringify({env:{ANTHROPIC_BASE_URL:'https://agentrouter.org',ANTHROPIC_AUTH_TOKEN:'YOUR_API_KEY',ANTHROPIC_DEFAULT_OPUS_MODEL:m.startsWith('claude')?m:'deepseek-v4.1-flash',ANTHROPIC_DEFAULT_SONNET_MODEL:m.startsWith('claude')?m:'deepseek-v4.1-flash',ANTHROPIC_DEFAULT_HAIKU_MODEL:m.startsWith('claude')?m:'deepseek-v4.1-flash'}},null,2)}
+};
 
-$ch = curl_init('https://agentrouter.org/v1/chat/completions');
-curl_setopt_array($ch, [
-    CURLOPT_POST => true,
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_HTTPHEADER => [
-        "Authorization: Bearer $apiKey",
-        'Content-Type: application/json',
-        'Originator: codex_cli_rs',
-        'Version: 0.101.0',
-        'User-Agent: codex_cli_rs/0.101.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464',
-    ],
-    CURLOPT_POSTFIELDS => json_encode([
-        'model' => '${m}',
-        'max_tokens' => 256,
-        'messages' => [['role' => 'user', 'content' => 'Hi']],
-    ]),
-]);
+function renderAll(){
+ const s=state();
+ $('protoBadge').textContent='→ POST '+endpoint(s.proto).replace('https://agentrouter.org','');
+ $('curlBlock').textContent=curlFor(s,true);
+ $('snippetBlock').textContent=SNIPPETS[lang](s);
+ const t=TOOLS[tool];
+ $('toolNotes').innerHTML=t.notes;$('pathWin').textContent=t.win;$('pathUnix').textContent=t.unix;
+ $('configName').textContent=t.name;$('configBlock').textContent=t.config(s.model);
+}
+function setTool(t){tool=t;document.querySelectorAll('#toolTabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));renderAll()}
+function setLang(l){lang=l;document.querySelectorAll('#langTabs .tab').forEach(b=>b.classList.toggle('active',b.dataset.lang===l));renderAll()}
+$('langTabs').innerHTML=Object.entries(LANGS).map(([k,v])=>`<button class="tab${k===lang?' active':''}" data-lang="${k}" onclick="setLang('${k}')">${v}</button>`).join('');
 
-$result = json_decode(curl_exec($ch), true);
-curl_close($ch);
-echo ($result['choices'][0]['message']['content'] ?? json_encode($result)) . "\n";`,
-
-      csharp: (k, m, mode) => mode === 'claude' ? `// Run: dotnet run
-
-using System;
-using System.Net.Http;
-using System.Text;
-using System.Text.Json;
-using System.Threading.Tasks;
-
-class Claude {
-    static async Task Main() {
-        string apiKey = ${getKey(k, 'Environment.GetEnvironmentVariable("AGENTROUTER_API_KEY")')};
-        using var client = new HttpClient();
-
-        var req = new HttpRequestMessage(HttpMethod.Post, "https://agentrouter.org/v1/messages") {
-            Content = new StringContent(JsonSerializer.Serialize(new {
-                model = "${m}",
-                max_tokens = 256,
-                messages = new[] { new { role = "user", content = "Hi" } }
-            }), Encoding.UTF8, "application/json")
-        };
-        req.Headers.Add("Authorization", $"Bearer {apiKey}");
-        req.Headers.Add("x-api-key", apiKey);
-        req.Headers.Add("anthropic-version", "2023-06-01");
-        req.Headers.Add("Originator", "codex_cli_rs");
-        req.Headers.Add("Version", "0.101.0");
-        req.Headers.UserAgent.ParseAdd("codex_cli_rs/0.101.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464");
-
-        var res = await client.SendAsync(req);
-        var body = await res.Content.ReadAsStringAsync();
-        Console.WriteLine(body);
-    }
-}` : `// Run: dotnet run
-
-using System;
-using System.Net.Http;
-using System.Text;
-using System.Text.Json;
-using System.Threading.Tasks;
-
-class Program {
-    static async Task Main() {
-        string apiKey = ${getKey(k, 'Environment.GetEnvironmentVariable("AGENTROUTER_API_KEY")')};
-        using var client = new HttpClient();
-
-        var req = new HttpRequestMessage(HttpMethod.Post, "https://agentrouter.org/v1/chat/completions") {
-            Content = new StringContent(JsonSerializer.Serialize(new {
-                model = "${m}",
-                max_tokens = 256,
-                messages = new[] { new { role = "user", content = "Hi" } }
-            }), Encoding.UTF8, "application/json")
-        };
-        req.Headers.Add("Authorization", $"Bearer {apiKey}");
-        req.Headers.Add("Originator", "codex_cli_rs");
-        req.Headers.Add("Version", "0.101.0");
-        req.Headers.UserAgent.ParseAdd("codex_cli_rs/0.101.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464");
-
-        var res = await client.SendAsync(req);
-        var body = await res.Content.ReadAsStringAsync();
-        Console.WriteLine(body);
-    }
-}`
-    };
-
-    function renderAll() {
-      renderCurl();
-      renderSnippet();
-    }
-
-    function renderCurl() {
-      const key = document.getElementById('apiKey')?.value.trim() || 'YOUR_API_KEY';
-      const model = document.getElementById('model')?.value || 'claude-opus-5';
-      const mode = model.startsWith('claude') ? 'claude' : 'openai';
-      const prompt = (document.getElementById('prompt')?.value.trim() || 'Hi').replace(/'/g, "'\\''");
-
-      let cmd;
-      if (mode === 'claude') {
-        cmd = `curl -s -X POST https://agentrouter.org/v1/messages \\
-  -H "Authorization: Bearer ${key}" \\
-  -H "x-api-key: ${key}" \\
-  -H "Content-Type: application/json" \\
-  -H "anthropic-version: 2023-06-01" \\
-  -H "Originator: codex_cli_rs" \\
-  -H "Version: 0.101.0" \\
-  -H "User-Agent: codex_cli_rs/0.101.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464" \\
-  -d '{"model":"${model}","max_tokens":256,"messages":[{"role":"user","content":"${prompt}"}]}'`;
-      } else {
-        cmd = `curl -s -X POST https://agentrouter.org/v1/chat/completions \\
-  -H "Authorization: Bearer ${key}" \\
-  -H "Content-Type: application/json" \\
-  -H "Originator: codex_cli_rs" \\
-  -H "Version: 0.101.0" \\
-  -H "User-Agent: codex_cli_rs/0.101.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464" \\
-  -d '{"model":"${model}","max_tokens":256,"messages":[{"role":"user","content":"${prompt}"}]}'`;
-      }
-      const el = document.getElementById('curlBlock');
-      if (el) el.textContent = cmd;
-    }
-
-    function setSnipLang(lang) {
-      activeSnipLang = lang;
-      document.querySelectorAll('.lang-tab').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.lang === lang);
-      });
-      renderSnippet();
-    }
-
-    function renderSnippet() {
-      const key = document.getElementById('apiKey')?.value.trim() || '';
-      const model = document.getElementById('model')?.value || 'claude-opus-5';
-      const mode = model.startsWith('claude') ? 'claude' : 'openai';
-      const fn = SNIPPETS[activeSnipLang];
-      if (fn) {
-        const el = document.getElementById('snippetBlock');
-        if (el) el.textContent = fn(key, model, mode);
-      }
-    }
-
-    function switchOption(opt) {
-      ['opt1', 'opt2', 'opt3'].forEach(o => {
-        document.getElementById('section-' + o).classList.add('hidden');
-        
-        const nav = document.getElementById('nav-' + o);
-        if (nav) nav.classList.remove('active');
-        
-        const mNav = document.getElementById('m-nav-' + o);
-        if (mNav) {
-          mNav.className = 'py-2.5 px-3 whitespace-nowrap text-zinc-400';
-        }
-      });
-
-      document.getElementById('section-' + opt).classList.remove('hidden');
-
-      const activeNav = document.getElementById('nav-' + opt);
-      if (activeNav) activeNav.classList.add('active');
-
-      const activeMNav = document.getElementById('m-nav-' + opt);
-      if (activeMNav) {
-        activeMNav.className = 'py-2.5 px-3 whitespace-nowrap text-emerald-400 border-b-2 border-emerald-500 font-semibold';
-      }
-
-      if (opt === 'opt2') {
-        highlightSidebar('card-cline');
-      }
-    }
-
-    async function runTest() {
-      const key = document.getElementById('apiKey').value.trim();
-      const model = document.getElementById('model').value;
-      const mode = model.startsWith('claude') ? 'claude' : 'openai';
-      const prompt = document.getElementById('prompt').value.trim() || 'Hi';
-      const btn = document.getElementById('sendBtn');
-      const result = document.getElementById('result');
-      const output = document.getElementById('output');
-
-      if (!key) {
-        alert('Paste your API key first');
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Sending...';
-      result.classList.remove('hidden');
-      output.textContent = 'Loading...';
-
-      const headers = {
-        'Authorization': `Bearer ${key}`,
-        'Content-Type': 'application/json',
-        'Originator': 'codex_cli_rs',
-        'Version': '0.101.0'
-      };
-
-      let url, body;
-
-      if (mode === 'claude') {
-        url = 'https://agentrouter.org/v1/messages';
-        headers['x-api-key'] = key;
-        headers['anthropic-version'] = '2023-06-01';
-        body = {
-          model,
-          max_tokens: 256,
-          messages: [{ role: 'user', content: prompt }]
-        };
-      } else {
-        url = 'https://agentrouter.org/v1/chat/completions';
-        body = {
-          model,
-          max_tokens: 256,
-          messages: [{ role: 'user', content: prompt }]
-        };
-      }
-
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify(body)
-        });
-        const text = await res.text();
-        try {
-          const data = JSON.parse(text);
-          output.textContent = JSON.stringify(data, null, 2);
-        } catch {
-          output.textContent = text;
-        }
-      } catch (err) {
-        output.textContent = 'Browser Fetch Error: ' + err.message + '\n\nNote: Browsers restrict custom User-Agent headers and cross-origin (CORS) requests to Cloudflare WAF protected endpoints. Use the generated cURL command in your terminal instead.';
-      }
-
-      btn.disabled = false;
-      btn.textContent = 'Send request';
-    }
-
-    function copyCurl() {
-      const text = document.getElementById('curlBlock').textContent;
-      navigator.clipboard.writeText(text).then(() => showToast('cURL command copied'));
-    }
-
-    function copySnippet() {
-      const text = document.getElementById('snippetBlock').textContent;
-      navigator.clipboard.writeText(text).then(() => showToast('Snippet copied'));
-    }
-
-    function openGitHubIssue() {
-      const type = document.getElementById('issueType')?.value || '🐛 Bug Report';
-      const titleText = document.getElementById('issueTitle')?.value.trim() || '';
-      const bodyText = document.getElementById('issueBody')?.value.trim() || '';
-      const model = document.getElementById('model')?.value || 'claude-opus-5';
-
-      const titleParam = encodeURIComponent(`[Integration] ${type}${titleText ? ': ' + titleText : ''}`);
-
-      const bodyTemplate = `### Type
-${type}
-
-### Description
-${bodyText || 'No description provided.'}
-
----
-*Submitted from AgentRouter Integration Dashboard (Model: ${model})*`;
-
-      const bodyParam = encodeURIComponent(bodyTemplate);
-
-      window.open(`https://github.com/samkiell/AgentRouter/issues/new?title=${titleParam}&body=${bodyParam}`, '_blank');
-    }
-
-    let toastTimer;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('opacity-0', 'translate-y-4');
-      el.classList.add('opacity-100', 'translate-y-0');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.remove('opacity-100', 'translate-y-0');
-        el.classList.add('opacity-0', 'translate-y-4');
-      }, 2400);
-    }
-
-    renderAll();
-  </script>
-</body>
-</html>
+function extract(s,data){
+ if(s.proto==='responses')return data.output_text||data.output?.flatMap(o=>o.content||[]).filter(c=>c.text).map(c=>c.text).join('\n');
+ if(s.proto==='messages')return data.content?.filter(c=>c.text).map(c=>c.text).join('\n');
+ return data.choices?.[0]?.message?.content;
+}
+const HINTS=[[/chat\/completions/i,'This model is Responses-only. Untick legacy Chat Completions and send again.'],
+ [/unauthorized client/i,'AgentRouter rejected the client fingerprint. Browsers cannot set User-Agent, so run the cURL below in a terminal instead.'],
+ [/no available channel/i,'That model is at capacity right now. Wait a few seconds or pick another model.'],
+ [/content-blocked/i,'The prompt tripped safety filtering. Rephrase it.'],
+ [/invalid.*(key|token)|unauthorized/i,'Check the key is copied whole, with no spaces, and still active in your AgentRouter dashboard.']];
+async function runTest(){
+ const s=state(),btn=$('sendBtn');
+ if(!s.key){toast('Paste your API key first');$('apiKey').focus();return}
+ btn.disabled=true;btn.textContent='Sending…';$('result').classList.remove('hidden');
+ $('output').textContent='Waiting for '+s.model+'…';$('raw').textContent='';$('meta').textContent='';
+ const headers={Authorization:'Bearer '+s.key,'Content-Type':'application/json',Originator:HEADERS.Originator,Version:HEADERS.Version};
+ if(s.proto==='messages'){headers['x-api-key']=s.key;headers['anthropic-version']='2023-06-01'}
+ const t0=performance.now();
+ try{
+  const res=await fetch(endpoint(s.proto),{method:'POST',headers,body:JSON.stringify(bodyFor(s))});
+  const text=await res.text();let data;try{data=JSON.parse(text)}catch{data=null}
+  $('meta').textContent=res.status+' · '+Math.round(performance.now()-t0)+'ms · '+endpoint(s.proto).replace('https://agentrouter.org','');
+  $('raw').textContent=data?JSON.stringify(data,null,2):text;
+  const reply=data&&extract(s,data);
+  if(res.ok&&reply)$('output').textContent=reply;
+  else{const msg=(data&&(data.error?.message||data.message))||text||'Empty response';
+   const hint=HINTS.find(([re])=>re.test(msg));
+   $('output').textContent=msg+(hint?'\n\nFix: '+hint[1]:'')}
+ }catch(err){
+  $('meta').textContent='browser request blocked';
+  $('output').textContent='The browser could not complete this request ('+err.message+').\n\nThat is usually CORS or the client-fingerprint check, not your key. Copy the cURL below and run it in a terminal to get the real answer.';
+ }
+ btn.disabled=false;btn.textContent='Send request';
+}
+function copyText(id){navigator.clipboard.writeText($(id).textContent).then(()=>toast('Copied'))}
+function downloadConfig(){const t=TOOLS[tool],name=t.name.split(' ')[0];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('configBlock').textContent],{type:'text/plain'}));a.download=name;a.click();URL.revokeObjectURL(a.href);toast('Downloaded '+name)}
+let toastTimer;function toast(m){const el=$('toast');el.textContent=m;el.classList.remove('opacity-0');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.add('opacity-0'),2200)}
+renderAll();
+</script></body></html>

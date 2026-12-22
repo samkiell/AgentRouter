@@ -7,14 +7,12 @@ if (!$apiKey) {
     die("Error: AGENTROUTER_API_KEY environment variable is not set.\n");
 }
 
-$ch = curl_init('https://agentrouter.org/v1/chat/completions');
+$ch = curl_init('https://agentrouter.org/v1/responses');
 
 $data = [
     'model' => 'gpt-5.6-sol',
-    'messages' => [
-        ['role' => 'user', 'content' => 'Hi, I'm a vibecoder.']
-    ],
-    'max_tokens' => 256
+    'input' => 'Hi, I'm a vibecoder.',
+    'max_output_tokens' => 256
 ];
 
 curl_setopt_array($ch, [
@@ -41,5 +39,5 @@ if (curl_errno($ch)) {
 curl_close($ch);
 
 $result = json_decode($response, true);
-echo $result['choices'][0]['message']['content'] ?? $response;
+echo $result['output'][array_key_last($result['output'])]['content'][0]['text'] ?? $response;
 echo "\n";

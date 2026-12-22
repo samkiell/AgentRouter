@@ -14,10 +14,10 @@ client = OpenAI(
     },
 )
 
-completion = client.chat.completions.create(
+response = client.responses.create(
     model="gpt-5.6-sol",
-    messages=[{"role": "user", "content": "Hi, I'm a vibecoder."}],
-    max_tokens=256,
+    input="Hi, I'm a vibecoder.",
+    max_output_tokens=256,
 )
 
-print(completion.choices[0].message.content)
+print(response.output_text)

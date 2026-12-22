@@ -22,14 +22,11 @@ class Program
         var payload = new
         {
             model = "gpt-5.6-sol",
-            messages = new[]
-            {
-                new { role = "user", content = "Hi, I'm a vibecoder." }
-            },
-            max_tokens = 256
+            input = "Hi, I'm a vibecoder.",
+            max_output_tokens = 256
         };
 
-        var request = new HttpRequestMessage(HttpMethod.Post, "https://agentrouter.org/v1/chat/completions")
+        var request = new HttpRequestMessage(HttpMethod.Post, "https://agentrouter.org/v1/responses")
         {
             Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json")
         };
@@ -49,7 +46,8 @@ class Program
         }
 
         using var doc = JsonDocument.Parse(responseBody);
-        string content = doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
+        var output = doc.RootElement.GetProperty("output");
+        string content = output[output.GetArrayLength() - 1].GetProperty("content")[0].GetProperty("text").GetString();
         Console.WriteLine(content);
     }
 }

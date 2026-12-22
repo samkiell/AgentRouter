@@ -17,16 +17,18 @@ type Message struct {
 	Content string `json:"content"`
 }
 
-type ChatRequest struct {
-	Model     string    `json:"model"`
-	Messages  []Message `json:"messages"`
-	MaxTokens int       `json:"max_tokens"`
+type ResponsesRequest struct {
+	Model           string `json:"model"`
+	Input           string `json:"input"`
+	MaxOutputTokens int    `json:"max_output_tokens"`
 }
 
-type ChatResponse struct {
-	Choices []struct {
-		Message Message `json:"message"`
-	} `json:"choices"`
+type ResponsesResponse struct {
+	Output []struct {
+		Content []struct {
+			Text string `json:"text"`
+		} `json:"content"`
+	} `json:"output"`
 }
 
 func main() {
@@ -36,12 +38,10 @@ func main() {
 		os.Exit(1)
 	}
 
-	reqBody := ChatRequest{
-		Model: "gpt-5.6-sol",
-		Messages: []Message{
-			{Role: "user", Content: "Hi, I'm a vibecoder."},
-		},
-		MaxTokens: 256,
+	reqBody := ResponsesRequest{
+		Model:           "gpt-5.6-sol",
+		Input:           "Hi, I'm a vibecoder.",
+		MaxOutputTokens: 256,
 	}
 
 	jsonData, err := json.Marshal(reqBody)
@@ -50,7 +50,7 @@ func main() {
 		return
 	}
 
-	req, err := http.NewRequest("POST", "https://agentrouter.org/v1/chat/completions", bytes.NewBuffer(jsonData))
+	req, err := http.NewRequest("POST", "https://agentrouter.org/v1/responses", bytes.NewBuffer(jsonData))
 	if err != nil {
 		fmt.Println("Error creating request:", err)
 		return
@@ -81,13 +81,13 @@ func main() {
 		return
 	}
 
-	var chatResp ChatResponse
-	if err := json.Unmarshal(body, &chatResp); err != nil {
+	var respData ResponsesResponse
+	if err := json.Unmarshal(body, &respData); err != nil {
 		fmt.Println("Error parsing JSON:", err)
 		return
 	}
 
-	if len(chatResp.Choices) > 0 {
-		fmt.Println(chatResp.Choices[0].Message.Content)
+	if n := len(respData.Output); n > 0 && len(respData.Output[n-1].Content) > 0 {
+		fmt.Println(respData.Output[n-1].Content[0].Text)
 	}
 }

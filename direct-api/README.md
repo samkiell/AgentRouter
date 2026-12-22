@@ -4,7 +4,7 @@
 
 Directly calling AgentRouter's base URL from custom code or standard HTTP clients via raw HTTP/cURL is **blocked by Cloudflare/Aliyun WAF design**.
 
-👉 **Test Live API & Generate cURL**: **[agentrouter.samkiel.online](https://agentrouter.samkiel.online)**
+👉 **Test Live API & Generate cURL**: **[agentrouter.samkiel.xyz](https://agentrouter.samkiel.xyz)**
 
 ---
 
@@ -46,16 +46,16 @@ User-Agent: codex_cli_rs/0.101.0 (Mac OS 26.0.1; arm64) Apple_Terminal/464
 
 | Format | Base URL | Endpoint Path |
 |---|---|---|
-| **OpenAI Style** | `https://agentrouter.org/v1` | `/chat/completions` |
+| **OpenAI Style** | `https://agentrouter.org/v1` | `/responses` (GPT models reject `/chat/completions`) |
 | **Claude Native Style** | `https://agentrouter.org` | `/v1/messages` |
 
 ---
 
 ## 💻 Full Standalone Code Examples
 
-### 1. cURL (OpenAI Chat Completions)
+### 1. cURL (OpenAI Responses)
 ```bash
-curl -X POST https://agentrouter.org/v1/chat/completions \
+curl -X POST https://agentrouter.org/v1/responses \
   -H "Authorization: Bearer sk-your-api-key" \
   -H "Content-Type: application/json" \
   -H "Originator: codex_cli_rs" \
@@ -131,7 +131,7 @@ import requests
 api_key = os.getenv("AGENTROUTER_API_KEY", "sk-your-api-key")
 
 response = requests.post(
-    "https://agentrouter.org/v1/chat/completions",
+    "https://agentrouter.org/v1/responses",
     headers={
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
@@ -141,7 +141,8 @@ response = requests.post(
     },
     json={
         "model": "gpt-5.6-sol",
-        "messages": [{"role": "user", "content": "Hello from Python"}],
+        "input": "Hello from Python",
+        "max_output_tokens": 256,
     },
 )
 
@@ -154,4 +155,6 @@ print(response.json())
 
 - **`unauthorized client detected`**: You forgot one of the 3 required WAF headers. Include `Originator`, `Version`, and `User-Agent`.
 - **`content-blocked`**: The prompt triggered safety filtering. Rephrase your prompt or switch between GPT / Claude models.
+- **`does not support /v1/chat/completions`**: GPT-family models are Responses-only. POST to `/v1/responses` with `input` instead of `messages`; reply text is in `output[].content[].text`.
+
 - **`no available channel`**: Target model is temporarily over capacity. Wait 5 seconds or switch models.

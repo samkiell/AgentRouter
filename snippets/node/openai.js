@@ -15,13 +15,13 @@ const client = new OpenAI({
 });
 
 async function main() {
-  const completion = await client.chat.completions.create({
+  const response = await client.responses.create({
     model: "gpt-5.6-sol",
-    messages: [{ role: "user", content: "Hi, I'm a vibecoder." }],
-    max_tokens: 256,
+    input: "Hi, I'm a vibecoder.",
+    max_output_tokens: 256,
   });
 
-  console.log(completion?.choices?.[0]?.message?.content ?? JSON.stringify(completion, null, 2));
+  console.log(completion?.output_text ?? JSON.stringify(response, null, 2));
 }
 
 main().catch(console.error);
